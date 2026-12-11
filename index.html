@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gatherly App Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap">
+<style>
+/* VOICE: a shipped-feeling social app, warm and low-pressure
+   IDEA: Team G's Gatherly, running for real inside a phone
+   PICTURE: the phone is the whole page; every tab, sheet and setting works
+   COLOUR and TYPE: lilac-to-white screens, magenta actions, blue + button; Poppins
+   LAYOUT: phone centred on desktop, full screen on phones */
+:root{color-scheme:light dark;--bg:light-dark(#efe6f5,#120b18);--ink2:light-dark(#4b3b58,#bfb0cc);
+ --mag:#a51fcf;--mag2:#d07ae6;--blue:#2f6bff;--ink:#22142e;--mute:#6c5d7a;--line:#eadff2;--lil:#f3e3fb;--ok:#1f8a5b;--red:#d93d55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);font:14px/1.45 Poppins,system-ui,sans-serif;display:grid;place-items:center;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.stage{padding:24px 16px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.cap{color:var(--ink2);font-size:13px;text-align:center}
+.cap button{background:none;border:0;color:inherit;text-decoration:underline;padding:6px}
+.phone{width:390px;height:min(820px,calc(100vh - 90px));min-height:640px;border-radius:48px;background:#0d0812;padding:11px;box-shadow:0 40px 80px -30px rgba(70,20,90,.55)}
+.scr{position:relative;height:100%;border-radius:38px;overflow:hidden;background:#fff;color:var(--ink);display:flex;flex-direction:column}
+@media(max-width:500px){.stage{padding:0;width:100%}.cap{display:none}.phone{width:100%;height:100dvh;min-height:0;border-radius:0;padding:0;box-shadow:none}.scr{border-radius:0}}
+.sb{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:13px;padding:10px 22px 4px}
+.sb span:last-child{display:flex;gap:5px;align-items:center}
+.top{background:linear-gradient(#d9b4ec,#f3e6fa);padding-bottom:14px;flex:none}
+.top.flat{background:#fbf6fd;border-bottom:1px solid var(--line);padding-bottom:8px}
+.pad{padding:0 18px}
+.body{flex:1;overflow-y:auto;padding:14px 16px 20px;overscroll-behavior:contain}
+.body.g{background:linear-gradient(#ecd4f7,#fff 45%)}
+.date{font-size:12px;color:var(--mute)}
+.hi{font-size:22px;font-weight:700;margin:0;line-height:1.2}
+.ttl{font-size:17px;font-weight:600}
+.small{font-size:12px;color:var(--mute)}
+.row{display:flex;gap:10px;align-items:center}
+.sp{flex:1}
+.ib{position:relative;border:0;background:rgba(255,255,255,.6);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
+.top.flat .ib{background:none}
+.bd{position:absolute;top:2px;right:2px;min-width:17px;height:17px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;font-weight:600;display:grid;place-items:center;padding:0 4px}
+.search{margin-top:10px;background:#fff;border-radius:14px;padding:0 12px;display:flex;align-items:center;gap:8px;color:#9a8aa8}
+.search input{border:0;flex:1;padding:11px 0;font-size:16px;background:none;color:var(--ink);outline:none}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.tiles button{background:rgba(255,255,255,.65);border:0;border-radius:14px;padding:10px 2px 8px;font-size:10.5px;display:grid;justify-items:center;gap:4px;color:#5b2a72}
+h3{font-size:14px;margin:16px 0 8px;display:flex;justify-content:space-between;align-items:center}
+h3:first-child{margin-top:2px}
+h3 button{border:0;background:none;color:var(--mag);font-size:12px;font-weight:600;padding:6px}
+.c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.c.lil{background:#f7ecfc;border-color:#ecd6f7}
+.c.warm{background:#fffbea;border-color:#f3e9b8}
+button.c{display:block;width:100%;text-align:left}
+.li{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #f3ecf7;padding:10px 2px;min-height:56px}
+.li:last-child{border-bottom:0}
+.li .t{font-weight:600}
+.li .p{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ub{background:var(--mag);color:#fff;border-radius:10px;font-size:11px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 6px;font-weight:600}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;flex:none;color:#3b1650}
+.av.s{width:30px;height:30px;font-size:11px}.av.xs{width:22px;height:22px;font-size:9px;border:2px solid #fff;margin-left:-6px}
+.av.xl{width:92px;height:92px;font-size:30px;margin:0 auto}
+.pill{display:inline-flex;align-items:center;gap:4px;background:var(--lil);color:#6d1e8a;border-radius:999px;padding:5px 11px;font-size:12px;margin:0 6px 6px 0;border:1px solid transparent}
+button.pill{min-height:34px}
+.pill.on{background:var(--mag);color:#fff}
+.pill.sh{border-color:var(--mag)}
+.st{font-size:11px;font-weight:600;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.st.pend{background:#fff0c7;color:#7a5600}.st.ok{background:#d9f3e6;color:#145c3d}.st.poll{background:#e3ebff;color:#1d47b8}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:12px;min-height:46px;font-weight:600;background:linear-gradient(90deg,var(--mag2),var(--mag));color:#fff;margin-top:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.o{background:#fff;color:var(--ink);border:1px solid #e0d2ea;box-shadow:0 3px 8px rgba(80,30,100,.07)}
+.btn.o.on{border-color:var(--ok);color:var(--ok)}
+.btn.red{background:#fff;color:var(--red);border:1px solid #f1c4cc}
+.btn.sm{display:inline-flex;align-items:center;width:auto;padding:7px 14px;min-height:36px;font-size:12px;margin:0}
+.btn.sm.o{box-shadow:none}
+.nav{display:flex;justify-content:space-around;align-items:center;border-top:1px solid #efe6f4;padding:6px 8px 14px;background:#fff;flex:none}
+.nav button{position:relative;border:0;background:none;width:52px;height:46px;display:grid;justify-items:center;align-content:center;color:#9a8aa8;font-size:10px;gap:1px}
+.nav button.on{color:var(--blue)}
+.nav .fab{background:var(--blue);color:#fff;border-radius:50%;width:54px;height:54px;margin-top:-26px;box-shadow:0 6px 16px rgba(47,107,255,.45)}
+.nav .bd{top:0;right:6px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.fab svg.i{width:24px;height:24px}
+.seg{display:flex;background:#fff;border-radius:999px;padding:3px;margin-top:10px}
+.seg button{flex:1;border:0;background:none;border-radius:999px;padding:7px;font-size:12px;min-height:36px;color:var(--mute)}
+.seg button.on{background:linear-gradient(90deg,var(--mag2),var(--mag));color:#fff;font-weight:600}
+.msgs{display:flex;flex-direction:column;gap:6px}
+.m{max-width:80%;padding:8px 12px;border-radius:18px 18px 18px 6px;background:#f4eef8;font-size:14px;align-self:flex-start}
+.m .who{display:block;font-size:11px;font-weight:600;color:var(--mag)}
+.m.me{align-self:flex-end;background:#d9a8ee;border-radius:18px 18px 6px 18px}
+.m small{display:block;text-align:right;font-size:10px;color:#7d6c8b;margin-top:2px}
+.sys{align-self:center;background:#f3e3fb;border-radius:999px;padding:3px 12px;font-size:11px;color:#6d1e8a;text-align:center;margin:4px 0}
+.card{align-self:flex-end;width:86%;background:#fff;border:1px solid var(--mag2);border-radius:18px;padding:12px;text-align:left}
+.card.in{align-self:flex-start}
+.typing{align-self:flex-start;font-size:12px;color:var(--mute);padding:4px 8px}
+.helper{background:#fff8e6;border:1px solid #f1dfaa;border-radius:16px;padding:10px 12px;font-size:12px;margin-top:10px}
+.chip{border:1px solid #e0d2ea;background:#fff;border-radius:999px;padding:6px 11px;font-size:12px;margin:6px 6px 0 0;min-height:34px}
+.chip.on{border-color:var(--mag);background:var(--lil);color:#6d1e8a;font-weight:600}
+.chip.off{opacity:.5;text-decoration:line-through}
+.cmp{display:flex;gap:6px;align-items:center;padding:8px 12px 14px;border-top:1px solid #efe6f4;background:#fff;flex:none}
+.cmp input{flex:1;border:1px solid #e0d2ea;border-radius:999px;padding:10px 14px;font-size:16px;background:#faf7fc;color:var(--ink);outline:none}
+.cmp button{border:0;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#f1defa;color:#6d1e8a;flex:none}
+.cmp button.send{background:var(--mag);color:#fff}
+.cmp button.rec{background:var(--red);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+#spell:not(:empty){padding:6px 14px 0;background:#fff;font-size:12px;flex:none}
+#spell u{text-decoration:wavy underline var(--red)}
+.ov{position:absolute;inset:0;background:rgba(30,10,40,.35);display:flex;align-items:flex-end;z-index:5;animation:fade .2s}
+.sheet{width:100%;background:#fbf6fd;border-radius:28px 28px 0 0;padding:10px 18px 26px;max-height:88%;overflow-y:auto;animation:up .28s ease}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:#dccbe6;margin:0 auto 10px}
+.sheet h2{font-size:18px;text-align:center;margin:4px 0 2px}
+@keyframes up{from{transform:translateY(60px);opacity:0}}@keyframes fade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.sheet,.ov,.cmp button.rec,.toast{animation:none}}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.grid4 button{background:#fff;border:1px solid #e6dbee;border-radius:18px;min-height:86px;font-size:13px;font-weight:500;display:grid;justify-items:center;align-content:center;gap:6px;color:#5b2a72}
+.field{display:block;margin-top:14px}
+.field>span{display:block;font-size:12px;font-weight:600;margin-bottom:6px}
+.inp,select.inp{width:100%;border:1px solid #e0d2ea;border-radius:14px;padding:11px 14px;font-size:16px;background:#fff;color:var(--ink)}
+.hs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.hs::-webkit-scrollbar{display:none}
+.day{flex:none;width:58px;border:1px solid #e0d2ea;background:#fff;border-radius:16px;padding:8px 0;display:grid;justify-items:center;gap:0;font-size:11px;color:var(--mute)}
+.day b{font-size:18px;color:var(--ink)}
+.day.on{background:var(--mag);border-color:var(--mag);color:#fff}.day.on b{color:#fff}
+.day i{font-style:normal;font-size:9px;color:var(--red)}.day.on i{color:#ffd6de}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid #e6dbee;border-radius:16px;padding:10px 14px;margin-top:8px;min-height:56px}
+.opt.sel{border-color:var(--mag);box-shadow:0 0 0 2px #ecc9f7}
+.opt:disabled{opacity:.55;cursor:not-allowed;background:#faf6fc}
+.dot{width:20px;height:20px;border-radius:50%;border:2px solid #cdb6dc;flex:none}
+.opt.sel .dot{border:6px solid var(--mag)}
+.chk{width:20px;height:20px;border-radius:6px;border:2px solid #cdb6dc;flex:none;display:grid;place-items:center;color:#fff}
+.sel .chk{background:var(--mag);border-color:var(--mag)}
+.bar{height:6px;border-radius:3px;background:#efe3f6;margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--mag);transition:width .5s}
+.big{font-size:28px;font-weight:700;text-align:center;margin:56px 0 6px}
+.ctr{text-align:center}
+.status{border-radius:16px;padding:13px;text-align:center;font-weight:600;margin-top:20px;background:#f1d6fb}
+.status.ok{background:#d9f3e6;color:#145c3d}
+.tg{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid #f3ecf7;padding:12px 2px;text-align:left;min-height:56px}
+.tg:last-child{border-bottom:0}
+.sw{width:44px;height:26px;border-radius:13px;background:#ddd0e6;position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw.on{background:var(--mag)}.sw.on::after{left:21px}
+.toast{position:absolute;left:16px;right:16px;bottom:92px;background:#22142e;color:#fff;border-radius:14px;padding:11px 14px;font-size:13px;z-index:9;animation:up .25s;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.logo{font-size:34px;font-weight:700;color:#3b1650;letter-spacing:-.5px}
+.acct{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid #e6dbee;border-radius:20px;padding:14px;margin-top:12px;min-height:76px}
+.empty{text-align:center;padding:18px 10px;color:var(--mute);font-size:13px}
+.empty b{display:block;color:var(--ink);font-size:14px}
+.unr{width:9px;height:9px;border-radius:50%;background:var(--mag);flex:none}
+.sb .brand{font-weight:700;font-size:14px;color:#3b1650}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid #f3ecf7;font-size:13px}
+.kv:last-child{border-bottom:0}.kv span:last-child{color:var(--mute);text-align:right}
+.pimg{height:84px;border-radius:12px;background:linear-gradient(135deg,#e8e4f7,#f3e3fb);display:grid;place-items:center;color:#b79cc9;margin-bottom:8px}
+.av.l{width:72px;height:72px;font-size:24px}
+.mrow{display:flex;gap:6px;align-items:flex-end;align-self:flex-start;max-width:86%}
+.mrow .m{max-width:100%}
+.m .who{text-transform:uppercase;font-size:10px;letter-spacing:.3px}
+.nav button{height:40px}
+</style>
+</head>
+<body>
+<div class="stage">
+ <div class="phone"><div class="scr" id="scr"></div></div>
+ <div class="cap">Gatherly · interactive prototype by Team G (IS 661) · sample people and messages · <button id="reset">Reset demo</button></div>
+</div>
+<script>
+{
+const I={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',plus:'<path d="M12 5v14M5 12h14"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 4 6"/>',back:'<path d="M15 5l-7 7 7 7"/>',send:'<path d="M4 12l16-8-6 16-3-7z"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12l5 5 9-10"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',more:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',pin:'<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',poll:'<path d="M5 20V10M12 20V4M19 20v-7"/>',group:'<circle cx="12" cy="7" r="3"/><circle cx="5" cy="10" r="2.5"/><circle cx="19" cy="10" r="2.5"/><path d="M7 20a5 5 0 0 1 10 0M1 19a4 4 0 0 1 5-3.8M23 19a4 4 0 0 0-5-3.8"/>',wifi:'<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".8"/>',bat:'<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2"/>',video:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/>',phone:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14a4 4 0 0 0 8 0M9 9.5h.01M15 9.5h.01"/>',signal:'<path d="M4 20v-3M9 20v-7M14 20v-11M19 20V5"/>',chev:'<path d="M9 5l7 7-7 7"/>'};
+const ic=(n,s)=>`<svg class="i" viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:''}>${I[n]}</svg>`;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DAY=864e5,D0=new Date();D0.setHours(0,0,0,0);const T0=+D0;
+const DAYS=Array.from({length:14},(_,i)=>T0+(i+1)*DAY);
+const fD=t=>new Date(t).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const nowT=()=>new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const PE={
+ lucia:{n:'Lucía Torres',r:'Hospital engineer',pl:'Queens, NY',c:'#ffd9a8',int:['Tech','Coffee','Food','Live music','Trying new food','Hiking'],how:'You met at the NYC Network Engineers mixer'},
+ kevin:{n:'Kevin Park',r:'Cloud architect',pl:'Long Island City',c:'#c9e4ff',int:['Board games','Cycling','Tech'],how:'You met at a Cisco user group'},
+ aisha:{n:'Aisha Rahman',r:'Product designer',pl:'Brooklyn',c:'#cdeedd',int:['Climbing','Coffee','Photography'],how:'Friend of a coworker'},
+ diego:{n:'Diego Ramos',r:'Security analyst',pl:'Jackson Heights',c:'#ffd0d6',int:['Soccer','Food','Tech'],how:'Also new to Queens this year · 3 shared interests'},
+ priya:{n:'Priya Shah',r:'Data engineer',pl:'Astoria',c:'#e8dcff',int:['Live music','Hiking','Coffee'],how:'Went to the same mixer · 3 shared interests'},
+ amanda:{n:'Amanda Cruz',r:'Biology student',pl:'Laurel Hall',c:'#ffd9a8',int:['Cooking','Dumplings','K-pop'],how:'Same floor in Laurel Hall'},
+ camilla:{n:'Camilla Ortiz',r:'Business student',pl:'Newark, NJ',c:'#c9e4ff',int:['Cooking','Movies','Boba'],how:'Met at dumpling night'},
+ daniel:{n:'Daniel Okafor',r:'Computer science student',pl:'Newark, NJ',c:'#cdeedd',int:['Gaming','Hot pot','Basketball'],how:'Met at dumpling night'},
+ mei:{n:'Mei Lin',r:'Design student',pl:'Laurel Hall',c:'#ffd0d6',int:['Drawing','Boba','Anime'],how:'International student orientation'},
+ sofia:{n:'Sofia Rossi',r:'Architecture student',pl:'Newark, NJ',c:'#e8dcff',int:['Cooking','Drawing','Movies'],how:'Also an international student · likes cooking'},
+ jordan:{n:'Jordan Lee',r:'Math student',pl:'Laurel Hall',c:'#fff1b8',int:['Board games','Boba','Hiking'],how:'Lives in your building · 2 shared interests'},
+ rachel:{n:'Rachel Brooks',r:'Teacher, new mom',pl:'Jersey City',c:'#cdeedd',int:['Walking','Coffee','Reading'],how:'You met in a prenatal class'},
+ tomas:{n:'Tomás Vega',r:'ER nurse',pl:'Hoboken, NJ',c:'#c9e4ff',int:['Running','Food','Coffee'],how:'Former coworker at the hospital'},
+ maya:{n:'Maya Patel',r:'Accountant, new mom',pl:'Hoboken, NJ',c:'#ffd0d6',int:['Walking','Coffee','Photography'],how:'Also a new parent in Hoboken · 3 shared interests'},
+ ben:{n:'Ben Carter',r:'Stay-at-home dad',pl:'Hoboken, NJ',c:'#fff1b8',int:['Cooking','Walking'],how:'Also a new parent nearby · 2 shared interests'}};
+const first=id=>PE[id].n.split(' ')[0];const first2=k=>DB[k].me.n.split(' ')[0];
+const ini=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const SLANG={lowkey:'“kind of” or “quietly”. Here it means she really wants one.',ngl:'“not gonna lie”',bet:'“okay, deal”',fr:'“for real”',vibe:'a feeling or mood',down:'“up for it”'};
+const TYPOS={teh:'the',tommorow:'tomorrow',definately:'definitely',recieve:'receive',freind:'friend',wierd:'weird',diner:'dinner',thier:'their',becuase:'because',its:'it\'s'};
+const ACTS={m:['Coffee','Empanadas','Board games','Live music','Hiking','Lunch'],p:['Dinner','Dumplings','Study session','Movie night','Boba','Hot pot'],n:['Stroller walk','Coffee','Brunch','Park playdate','Baby music class','Lunch']};
+const LOCS={m:['Jackson Heights','Astoria','Long Island City','Midtown'],p:['Halal truck by Laurel Hall','Campus Center','Ironbound, Newark','Laurel Hall kitchen'],n:['Pier A Park','Sinatra Drive café','Hoboken Library','Church Square Park']};
+const TIMES=['10:00 AM','12:00 PM','1:00 PM','4:00 PM','5:00 PM','7:00 PM'];
+const INTS=['Tech','Food','Coffee','Live music','Soccer','Hiking','Board games','Cooking','Dumplings','Boba','Movies','Drawing','Trying new food','Photography','Walking','Reading'];
+
+function seed(k){
+ const msg=(f,t,tm,x)=>({f,t,tm,...x});
+ if(k==='m')return{me:{n:'Martín Álvarez',r:'Network engineer',pl:'Queens, NY',tr:'Changed jobs',bio:'Moved to NYC for a new role last spring. Always up for good food and live music.',int:['Tech','Food','Coffee','Live music','Soccer'],age:34,edu:'Systems Engineering',lang:'Spanish, English',look:'New friends, Community',acts:'Food, Hiking'},
+  busy:[1,5],set:{helper:true,slang:true,spell:false,voice:false,remind:true},conns:['lucia','kevin','aisha'],sugg:['diego','priya'],sgroups:[{id:'g2',name:'Queens Weekend Soccer',desc:'Pickup games in Flushing Meadows, Saturdays',mem:['diego'],count:31,wel:[['diego','Welcome! We play Saturdays at 9, all levels.']]}],req:[],dismissed:{},
+  chats:[{id:'c1',with:['lucia'],unread:1,msgs:[msg('me','Hey Lucía! Still thinking about those empanadas we talked about when we grabbed coffee. Have you found a good place yet?','8:57 AM'),msg('lucia','Not yet! Lowkey dying for one. There\'s a spot in Jackson Heights.','8:58 AM')]},
+   {id:'c2',with:['kevin'],unread:0,msgs:[msg('kevin','Good seeing you at the meetup. Still doing the CCNP study group?','Yesterday'),msg('me','Yeah, Thursdays at 7. You should come!','Yesterday')]},
+   {id:'c3',name:'NYC Network Engineers',group:true,with:['kevin','aisha','lucia'],unread:0,msgs:[msg('aisha','Slides from last night are posted in the drive','Mon'),msg('kevin','Next meetup is in December','Mon')]}],
+  plans:[{id:'p0',title:'Coffee with Lucía',act:'Coffee',who:'p:lucia',d:T0-3*DAY,time:'10:00 AM',loc:'Starbucks, Astoria',status:'past',going:['lucia'],checkin:null}],
+  polls:{},notifs:[{id:'n1',t:'Time to reconnect with Lucía? It has been 3 days since coffee.',go:'person:lucia',read:false,tm:'9:00 AM'},{id:'n2',t:'Lucía: “Not yet! Lowkey dying for one…”',go:'chat:c1',read:false,tm:'8:58 AM'}],
+  next:{t:'Board game night',act:'Board games',who:'p:lucia'}};
+ if(k==='n')return{me:{n:'Nadia Haddad',r:'Nurse on parental leave',pl:'Hoboken, NJ',tr:'Became a parent',bio:'First baby in May. I love it, but I miss adult conversation. Looking for other parents nearby.',int:['Coffee','Walking','Cooking','Photography'],age:36,edu:'Nursing (BSN)',lang:'Arabic, English',look:'Other new parents, Morning meetups',acts:'Stroller walks, Coffee'},
+  busy:[0],set:{helper:true,slang:false,spell:false,voice:true,remind:true},conns:['rachel','tomas'],sugg:['maya','ben'],sgroups:[{id:'g1',name:'Hoboken New Parents',desc:'Stroller walks and coffee, weekday mornings',mem:['maya','ben'],count:48,wel:[['maya','Welcome! We do a stroller walk at Pier A Park on Tuesdays at 10.'],['ben','Bring coffee, we always do 😄']],ev:{by:'maya',title:'Tuesday stroller walk',act:'Stroller walk',loc:'Pier A Park',time:'10:00 AM',dow:2}}],req:[],dismissed:{},
+  chats:[{id:'e1',with:['rachel'],unread:1,msgs:[msg('me','I haven\'t left the house in days ngl','7:40 AM'),msg('rachel','Same!! We should do a walk sometime, mornings are easiest for me','7:52 AM')]},
+   {id:'e2',with:['tomas'],unread:0,msgs:[msg('tomas','Everyone at work says hi! Send baby pics','Mon'),msg('me','Will do!','Mon')]}],
+  plans:[],polls:{},notifs:[{id:'n1',t:'Rachel: “We should do a walk sometime…”',go:'chat:e1',read:false,tm:'7:52 AM'},{id:'n2',t:'48 new parents near you are in Hoboken New Parents',go:'groups:',read:false,tm:'Yesterday'}],
+  next:{t:'Coffee and stroller walk',act:'Stroller walk',who:'p:rachel'}};
+ return{me:{n:'Pia Salonga',r:'First-year student',pl:'Newark, NJ',tr:'Started college abroad',bio:'From Manila, studying design. Shy at first, but I love cooking with friends.',int:['Cooking','Dumplings','Boba','Drawing'],age:18,edu:'Design, first year',lang:'Filipino, English',look:'New friends, Study buddies',acts:'Cooking, Boba'},
+  busy:[],set:{helper:true,slang:false,spell:true,voice:true,remind:true},conns:['amanda','camilla','daniel','mei'],sugg:['sofia','jordan'],sgroups:[{id:'g3',name:'NJIT International Cooking Club',desc:'Cook a dish from home together, every other Friday',mem:['sofia','jordan'],count:64,wel:[['sofia','Welcome! Next Friday is noodle night 🍜'],['jordan','Bring a recipe from home if you want!']]}],req:[],dismissed:{},
+  chats:[{id:'d1',name:'Dumpling Night',group:true,with:['amanda','camilla','daniel'],unread:3,msgs:[msg('amanda','Those dumplings were so good!!!!','8:56 PM'),msg('camilla','Can you share the recipe again?','8:58 PM'),msg('me','It was so fun Amanda! That recipe is amazing!','9:07 PM'),msg('daniel','Should we plan another hangout?','9:10 PM')]},
+   {id:'d2',with:['mei'],unread:1,msgs:[msg('mei','Are you going to the international students mixer on Friday?','6:12 PM')]},
+   {id:'d3',name:'Laurel Hall Floor 3',group:true,with:['amanda','mei','camilla'],unread:0,msgs:[msg('amanda','Quiet hours start at 11 tonight','Sun')]}],
+  plans:[{id:'p0',title:'Dumpling Night',act:'Dumplings',who:'c:d1',d:T0-4*DAY,time:'7:00 PM',loc:'Laurel Hall kitchen',status:'past',going:['amanda','camilla','daniel'],checkin:null}],
+  polls:{},notifs:[{id:'n1',t:'3 new messages in Dumpling Night',go:'chat:d1',read:false,tm:'9:10 PM'},{id:'n2',t:'How was Dumpling Night? Tap to check in.',go:'checkin:p0',read:false,tm:'Sat'}],
+  next:{t:'Hot pot night',act:'Hot pot',who:'c:d1'}};
+}
+
+const KEY='gatherly-demo-v6';
+let DB,A=null;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.DB&&s.DB.m&&s.DB.p&&s.DB.n){DB=s.DB;A=s.A||null}}catch(e){}
+if(!DB)DB={m:seed('m'),p:seed('p'),n:seed('n')};
+let stack=[{v:A?'home':'login'}],sheet=null,toastMsg='',UI={};
+const freshUI=()=>({q:'',ctab:'chats',ptab:'up',drafts:{},slang:'',rec:false,pl:null,slot:0,ng:{name:'',mem:[]}});
+UI=freshUI();
+const U=()=>DB[A];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({A,DB}))}catch(e){}};
+const cur=()=>stack[stack.length-1];
+const chat=id=>U().chats.find(c=>c.id===id);
+const plan=id=>U().plans.find(p=>p.id===id);
+const chatName=c=>c.name||PE[c.with[0]].n;
+const av=(id,cls='')=>{if(id==='me')return`<span class="av ${cls}" style="background:#e9c3f6">${ini(U().me.n)}</span>`;const p=PE[id];return`<span class="av ${cls}" style="background:${p.c}">${ini(p.n)}</span>`};
+const chatAv=(c,cls='')=>c.group?`<span class="av ${cls}" style="background:#dcd0ff">${ic('group',18)}</span>`:av(c.with[0],cls);
+const whoName=w=>w.startsWith('p:')?PE[w.slice(2)].n:chatName(chat(w.slice(2))||{name:'Group',with:[]});
+const whoIds=w=>w.startsWith('p:')?[w.slice(2)]:(chat(w.slice(2))||{with:[]}).with;
+const isBusy=t=>U().busy.includes(new Date(t).getDay());
+const upcoming=()=>U().plans.filter(p=>p.status==='pending'||p.status==='confirmed').sort((a,b)=>a.d-b.d);
+const openPolls=()=>Object.values(U().polls).filter(p=>!p.closed);
+let timers=[];
+const later=(f,ms)=>timers.push(setTimeout(()=>{f();draw()},ms));
+function notify(k,t,go){DB[k].notifs.unshift({id:uid(),t,go,read:false,tm:nowT()})}
+function toast(t){toastMsg=t;draw();clearTimeout(toast.h);toast.h=setTimeout(()=>{toastMsg='';draw()},2400)}
+function go(v,arg){sheet=null;stack.push({v,arg});draw(true)}
+function tab(v){sheet=null;stack=[{v}];draw(true)}
+function back(){sheet=null;if(stack.length>1)stack.pop();draw(true)}
+
+/* ---------- simulation ---------- */
+function replyFor(c,last,k){
+ const l=(last||'').toLowerCase();
+ if(!c.group&&c.with[0]==='diego'&&!c.msgs.some(m=>m.f==='diego'))return'Hey Martín! Yes, I\'m in Queens Weekend Soccer. We play Saturdays at 9, you should come!';
+ if(!c.group&&c.msgs.filter(m=>m.f!=='me'&&m.f!=='sys').length===0)return pick(['Hi! So nice to hear from you 😊 Yes, I\'d love to hang out sometime','Hey! Thanks for reaching out. We should meet up!']);
+ if(c.id==='c1'&&!c.msgs.some(m=>m.f==='lucia'&&/sunday|weekend/i.test(m.t)))return'Yes!! I\'m free this weekend. Let\'s do it';
+ if(/plan|hang|dinner|meet|weekend|sunday|saturday|lunch|coffee|empanada|let'?s|together|poll/.test(l))return pick(['I\'m in!','Yes, count me in','Sounds good, send the details','Let\'s do it!']);
+ if(/\?/.test(l))return pick(['Hmm, maybe! Depends on the day','Yeah definitely','Good question, not sure yet']);
+ return pick(['Haha love that','So true','lol yes','That\'s awesome']);}
+function autoReply(k,cid){const u=DB[k],c=u.chats.find(x=>x.id===cid);if(!c)return;const last=c.msgs.filter(m=>m.f==='me').pop();
+ const who=pick(c.with);setTimeout(()=>{c.typing=who;draw()},500);
+ later(()=>{c.typing=null;c.msgs.push({f:who,t:replyFor(c,last&&last.t,k),tm:nowT()});if(!(A===k&&cur().v==='chat'&&cur().arg===cid)){c.unread++;notify(k,`${first(who)}: new message${c.group?' in '+c.name:''}`,'chat:'+cid)}},1900+Math.random()*900)}
+function armInvite(k,pid){const u=DB[k];const p=u.plans.find(x=>x.id===pid);if(!p||p.status!=='pending')return;const id=p.who.slice(2);
+ later(()=>{if(p.status!=='pending')return;p.status='confirmed';p.going=[id];const c=u.chats.find(x=>!x.group&&x.with[0]===id);if(c){c.msgs.push({f:id,t:'Yes! See you then.',tm:nowT()});c.msgs.push({f:'sys',t:`${first(id)} accepted · ${p.title}`});}notify(k,`${first(id)} accepted your invite to ${p.act.toLowerCase()} on ${fD(p.d)}`,'plan:'+pid)},3200)}
+function armPoll(k,pid){const u=DB[k],pl=u.polls[pid];if(!pl||pl.closed)return;const c=u.chats.find(x=>x.id===pl.chat);
+ c.with.forEach((m,i)=>{if(pl.votes[m])return;later(()=>{const v=[pl.best];pl.slots.forEach((_,j)=>{if(j!==pl.best&&Math.random()<.4)v.push(j)});pl.votes[m]=v;
+  if(c.with.every(x=>pl.votes[x]))notify(k,`Everyone voted on “${pl.title}”. Pick the time!`,'chat:'+c.id)},1200+i*1300)})}
+function resume(){['m','p','n'].forEach(k=>{DB[k].plans.forEach(p=>armInvite(k,p.id));Object.keys(DB[k].polls).forEach(pid=>armPoll(k,pid))})}
+
+/* ---------- pieces ---------- */
+const sbar=()=>`<div class="sb"><span class="brand">Gatherly</span><span>${ic('signal',15)}${ic('wifi',16)}${ic('bat',18)}</span></div>`;
+const unreadChats=()=>U().chats.reduce((a,c)=>a+(c.unread>0?1:0),0);
+const nav=on=>`<div class="nav">${[['home','home','Home'],['chat','connect','Connect'],['plus','fab',''],['cal','plans','Plans'],['user','profile','Profile']].map(([n,k,l])=>`<button data-a="${k==='fab'?'fab':'tab'}" data-x="${k}" aria-label="${l||'Create'}" class="${k==='fab'?'fab':''} ${on===k?'on':''}">${ic(n)}${k==='connect'&&unreadChats()?`<span class="bd">${unreadChats()}</span>`:''}</button>`).join('')}</div>`;
+const bar=(title,sub,right='')=>`<div class="top flat">${sbar()}<div class="row pad" style="padding-left:8px;padding-right:10px"><button class="ib" data-a="back" aria-label="Back">${ic('back')}</button><div class="sp"><div class="ttl">${title}</div>${sub?`<div class="small">${sub}</div>`:''}</div>${right}</div></div>`;
+const preview=c=>{const m=c.msgs[c.msgs.length-1];if(!m)return'No messages yet';if(m.kind==='poll')return'Poll: '+U().polls[m.pid].title;if(m.kind==='event')return'Event: '+m.ev.title;if(m.kind==='invite')return'Invite: '+(plan(m.pid)||{title:''}).title;const who=m.f==='me'?'You: ':m.f==='sys'?'':c.group?first(m.f)+': ':'';return who+m.t};
+const chatRow=c=>`<button class="li" data-a="chat" data-x="${c.id}">${chatAv(c)}<div class="sp"><div class="t">${esc(chatName(c))}</div><div class="p">${c.typing?'typing…':esc(preview(c))}</div></div>${c.unread?`<span class="ub">${c.unread}</span>`:''}</button>`;
+const personRow=(id,extra='')=>`<button class="li" data-a="person" data-x="${id}">${av(id)}<div class="sp"><div class="t">${PE[id].n}</div><div class="p">${PE[id].r} · ${PE[id].pl}</div></div>${extra}</button>`;
+const status=p=>p.status==='pending'?'<span class="st pend">Waiting for reply</span>':p.status==='confirmed'?'<span class="st ok">Confirmed</span>':'';
+const planCard=p=>`<button class="c ${p.status==='confirmed'?'warm':''}" data-a="plan" data-x="${p.id}"><div class="row"><strong class="sp">${esc(p.title)}</strong>${status(p)}</div><div class="small" style="margin-top:4px">${fD(p.d)} · ${p.time}<br>${esc(p.loc)}</div><div class="row" style="margin-top:8px;padding-left:6px">${p.going.slice(0,4).map(id=>av(id,'xs')).join('')}<span class="small" style="margin-left:6px">${p.going.length+1} going${p.status==='pending'?' · 1 invited':''}</span></div></button>`;
+const sugDay=()=>DAYS.find(d=>!isBusy(d)&&new Date(d).getDay()!==0)||DAYS[0];
+
+/* ---------- screens ---------- */
+const V={};
+V.login=()=>`<div class="body g" style="padding:24px 22px">${sbar()}<div style="margin-top:36px" class="ctr"><div class="logo">Gatherly</div><div style="font-weight:600;margin-top:2px">Make time together</div><p class="small" style="max-width:260px;margin:10px auto 0">Build genuine new friendships after a life change, and keep them going past the first hello.</p></div><h3 style="margin-top:28px">Choose an account to try</h3>${[['m','Martín Álvarez, 34','Network engineer · changed jobs','MA'],['p','Pia Salonga, 18','International student · started college','PS'],['n','Nadia Haddad, 36','New parent · on parental leave','NH']].map(([k,n,d,i])=>`<button class="acct" data-a="login" data-x="${k}"><span class="av" style="background:#e9c3f6">${i}</span><span class="sp"><strong>${n}</strong><br><span class="small">${d}</span></span>${ic('back',18).replace('class="i"','class="i" style="transform:rotate(180deg)"')}</button>`).join('')}</div>`;
+V.home=()=>{const u=U(),n=u.notifs.filter(x=>!x.read).length,up=upcoming(),f=u.me.n.split(' ')[0];
+ const recon=A==='m'&&!u.dismissed.recon&&!up.some(p=>p.who==='p:lucia');
+ const toCheck=u.plans.filter(p=>p.status==='past'&&p.checkin===null);
+ const recent=[...u.chats].sort((a,b)=>b.unread-a.unread).slice(0,3);
+ return`<div class="top">${sbar()}<div class="pad"><div class="row" style="margin-top:6px"><div class="sp"><div class="date">${D0.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</div><p class="hi">Welcome back, ${f}!</p><div class="small">Who will you connect with today?</div></div><button class="ib" data-a="go" data-x="notifs" aria-label="Notifications">${ic('bell')}${n?`<span class="bd">${n}</span>`:''}</button></div>
+ <label class="search">${ic('search',18)}<input id="q" placeholder="Search people, groups or activities…" value="${esc(UI.q)}" aria-label="Search"></label>
+ <div class="tiles">${[['Find people','users','find'],['Plan events','cal','planner'],['Start a chat','chat','newchat'],['AI ideas','spark','ideas']].map(([l,i,v])=>`<button data-a="${v==='find'?'find':'go'}" data-x="${v}">${ic(i)}${l}</button>`).join('')}</div></div></div>
+ <div class="body"><div id="qres">${searchRes()}</div><div id="hs" style="${UI.q?'display:none':''}">
+ ${A==='m'?u.plans.filter(p=>p.status==='past').sort((a,b)=>b.d-a.d).slice(0,1).map(p=>{const ago=Math.max(0,Math.round((T0-p.d)/DAY));return`<h3>Past plans <button data-a="viewpast">See all</button></h3><button class="c" data-a="plan" data-x="${p.id}"><div class="pimg">${ic('cal',30)}</div><div class="small">${ago?ago+' day'+(ago>1?'s':'')+' ago':'Today'}</div><strong style="font-size:16px">${esc(p.title.replace(' with ',' w/ '))}</strong><div class="row small" style="margin-top:4px;gap:6px">${ic('pin',14)}${esc(p.loc)}</div><div class="row small" style="margin-top:2px;gap:6px">${ic('clock',14)}${p.time}</div><div class="small" style="margin-top:6px;color:var(--mag);font-weight:600">View plans ›</div></button>`}).join(''):''}
+ ${recon?`<div class="c lil"><div class="row"><span style="color:var(--mag)">${ic('spark')}</span><strong class="sp">Time for a connection?</strong><button class="ib" style="width:32px;height:32px" data-a="dismiss" data-x="recon" aria-label="Dismiss">${ic('x',16)}</button></div><div class="small" style="margin:2px 0 8px 30px">It's been 3 days since coffee with Lucía. Reconnect and make time for a plan.</div><div style="margin-left:30px" class="row"><button class="btn sm" data-a="person" data-x="lucia">Reconnect</button><button class="btn sm o" data-a="chat" data-x="c1">Message</button></div></div>`:''}
+ ${toCheck.map(p=>`<div class="c lil row"><span style="color:var(--mag)">${ic('check')}</span><div class="sp"><strong>How was ${esc(p.title)}?</strong><div class="small">A quick check-in helps plan the next one.</div></div><button class="btn sm" data-a="checkin" data-x="${p.id}">Check in</button></div>`).join('')}
+ <h3>Recent messages <button data-a="tab" data-x="connect">See all</button></h3><div class="c" style="padding:2px 12px">${recent.map(chatRow).join('')}</div>
+ <h3>Upcoming plans <button data-a="tab" data-x="plans">See all</button></h3>${up.length?up.slice(0,2).map(planCard).join(''):`<div class="c lil empty"><b>No upcoming plans</b>Turn a great hangout into a new plan!<br><button class="btn sm" style="margin-top:10px" data-a="newplan">Plan something</button></div>`}
+ ${openPolls().map(pl=>`<button class="c" data-a="chat" data-x="${pl.chat}"><div class="row"><strong class="sp">${esc(pl.title)}</strong><span class="st poll">Poll open</span></div><div class="small">${Object.keys(pl.votes).length} of ${chat(pl.chat).with.length} friends voted</div></button>`).join('')}
+ ${u.sugg.length?`<h3>People you may click with</h3><div class="c" style="padding:2px 12px">${u.sugg.map(id=>personRow(id,connBtn(id))).join('')}</div>`:''}${(u.sgroups||[]).length?`<h3>Groups you may like</h3>${u.sgroups.map(groupCard).join('')}`:''}</div></div>${nav('home')}`};
+const groupCard=g=>`<div class="c"><div class="row"><span class="av" style="background:#dcd0ff">${ic('group',18)}</span><div class="sp"><strong>${esc(g.name)}</strong><div class="small">${g.count} members · ${esc(g.desc)}</div></div></div><div class="row" style="margin-top:8px;padding-left:6px">${g.mem.map(id=>av(id,'xs')).join('')}<span class="small sp" style="margin-left:6px">${g.mem.map(first).join(' and ')} ${g.mem.length>1?'are':'is'} in it</span><button class="btn sm" data-a="join" data-x="${g.id}">Join</button></div></div>`;
+const connBtn=id=>U().req.includes(id)?'<span class="st pend">Requested</span>':`<span class="btn sm" data-a="connect" data-x="${id}" role="button">Connect</span>`;
+function searchRes(){const q=UI.q.trim().toLowerCase();if(!q)return'';const u=U();
+ const ppl=[...u.conns,...u.sugg].filter(id=>(PE[id].n+' '+PE[id].int.join(' ')).toLowerCase().includes(q));
+ const ch=u.chats.filter(c=>c.group&&chatName(c).toLowerCase().includes(q));const sg=(u.sgroups||[]).filter(g=>(g.name+' '+g.desc).toLowerCase().includes(q));
+ const pls=u.plans.filter(p=>p.status!=='cancelled'&&(p.title+' '+p.act).toLowerCase().includes(q));
+ if(!ppl.length&&!ch.length&&!pls.length&&!sg.length)return`<div class="empty"><b>No results for “${esc(UI.q)}”</b>Try a name or an interest like coffee or cooking.</div>`;
+ return`${ppl.length?`<h3>People</h3><div class="c" style="padding:2px 12px">${ppl.map(id=>personRow(id)).join('')}</div>`:''}${ch.length?`<h3>Groups</h3><div class="c" style="padding:2px 12px">${ch.map(chatRow).join('')}</div>`:''}${sg.length?`<h3>Groups you may like</h3>${sg.map(groupCard).join('')}`:''}${pls.length?`<h3>Plans</h3>${pls.map(p=>p.status==='past'?`<button class="c" data-a="plan" data-x="${p.id}"><strong>${esc(p.title)}</strong><div class="small">${fD(p.d)} · past</div></button>`:planCard(p)).join('')}`:''}`}
+V.connect=()=>{const u=U(),t=UI.ctab;
+ return`<div class="top">${sbar()}<div class="pad"><div class="row" style="margin-top:6px"><p class="hi sp">Connect</p><button class="ib" data-a="go" data-x="newchat" aria-label="New chat">${ic('plus')}</button></div><div class="seg">${[['chats','Chats'],['people','People'],['groups','Groups']].map(([k,l])=>`<button class="${t===k?'on':''}" data-a="ctab" data-x="${k}">${l}</button>`).join('')}</div></div></div><div class="body">
+ ${t==='chats'?`<div class="c" style="padding:2px 12px">${u.chats.map(chatRow).join('')}</div>`
+ :t==='people'?`<h3>Your connections</h3><div class="c" style="padding:2px 12px">${u.conns.map(id=>personRow(id)).join('')}</div>${u.sugg.length?`<h3>People you may click with</h3><div class="c" style="padding:2px 12px">${u.sugg.map(id=>personRow(id,connBtn(id))).join('')}</div><p class="small">Suggestions are based on your life change, neighbourhood and shared interests.</p>`:''}`
+ :`<div class="c" style="padding:2px 12px">${u.chats.filter(c=>c.group).map(chatRow).join('')||'<div class="empty">No groups yet</div>'}</div>${(u.sgroups||[]).length?`<h3>Groups you may like</h3>${u.sgroups.map(groupCard).join('')}<p class="small">Based on your life change, neighbourhood and interests.</p>`:''}<button class="btn" data-a="go" data-x="newgroup">Create a group</button>`}</div>${nav('connect')}`};
+V.plans=()=>{const u=U(),t=UI.ptab,up=upcoming(),past=u.plans.filter(p=>p.status==='past').sort((a,b)=>b.d-a.d),nx=u.next,sd=sugDay();
+ return`<div class="top">${sbar()}<div class="pad"><div class="small" style="margin-top:6px">Make time together</div><div class="row"><p class="hi sp">Plans</p><button class="btn sm" data-a="newplan">${ic('plus',16)} New plan</button></div><div class="small">Turn “we should hang out” into something real.</div><div class="seg">${[['up','Upcoming'],['past','Past']].map(([k,l])=>`<button class="${t===k?'on':''}" data-a="ptab" data-x="${k}">${l}</button>`).join('')}</div></div></div><div class="body">
+ ${t==='up'?`${up.map(planCard).join('')}${openPolls().map(pl=>`<button class="c" data-a="chat" data-x="${pl.chat}"><div class="row"><strong class="sp">${esc(pl.title)}</strong><span class="st poll">Poll open</span></div><div class="small">${esc(chatName(chat(pl.chat)))} · ${Object.keys(pl.votes).length} of ${chat(pl.chat).with.length} voted</div></button>`).join('')}${!up.length&&!openPolls().length?`<div class="c empty"><b>Nothing planned yet</b>Pick a friend or a group and find a time.</div>`:''}
+ <div class="c lil"><strong>What's next?</strong><div class="small">Keep the momentum going.</div><div class="c row" style="margin:10px 0 0"><span class="av s" style="background:#fff1b8">${ic('spark',16)}</span><div class="sp"><strong>${nx.t}</strong><div class="small">With ${esc(whoName(nx.who))} · suggested for ${fD(sd)}${A==='m'?' (you\'re not on call)':''}</div></div></div><button class="btn sm" data-a="newplan" data-x="${nx.who}" data-y="${nx.act}">${A==='m'?'Invite Lucía again':nx.who.startsWith('p:')?'Invite '+first(nx.who.slice(2)):'Suggest to the group'}</button></div>`
+ :past.map(p=>`<button class="c" data-a="plan" data-x="${p.id}"><div class="row"><strong class="sp">${esc(p.title)}</strong>${p.checkin===null?'<span class="st pend">Check in</span>':`<span class="st ok">${['Do it again','It was good','Not this time'][p.checkin]}</span>`}</div><div class="small">${fD(p.d)} · ${esc(p.loc)} · ${p.going.length+1} went</div></button>`).join('')||'<div class="empty">No past plans yet</div>'}</div>${nav('plans')}`};
+V.profile=()=>{const u=U(),me=u.me,S=u.set;
+ const tg=(k,l,d)=>`<button class="tg" data-a="set" data-x="${k}" role="switch" aria-checked="${S[k]}"><span class="sp"><strong>${l}</strong><br><span class="small">${d}</span></span><span class="sw ${S[k]?'on':''}"></span></button>`;
+ const kv=(k,v)=>`<div class="kv"><span>${k}</span><span>${esc(v??'')} ${ic('chev',12)}</span></div>`;
+ return`<div class="top">${sbar()}<div class="pad" style="padding-top:6px"><p class="hi">My Profile</p><div class="small">Keep your profile up to date to get the best connection experience!</div><div class="row" style="margin-top:12px;gap:14px"><span class="av l" style="background:#e9c3f6">${ini(me.n)}</span><div class="sp"><div style="font-weight:700;font-size:16px">${me.n}</div><div class="small">${me.r}<br>${me.pl}</div><span class="pill on" style="margin:6px 0 0">${me.tr}</span></div></div></div></div><div class="body">
+ <div class="c lil"><strong>About Me</strong><div class="small" style="color:var(--ink)">${esc(me.bio)}</div></div><div class="small">${u.conns.length} connections · ${u.plans.filter(p=>p.status==='past').length} hangouts</div>
+ <h3>Interests <span class="small">tap to edit</span></h3>${INTS.map(x=>`<button class="pill ${me.int.includes(x)?'on':''}" data-a="int" data-x="${x}">${x}</button>`).join('')}
+ <h3>Profile Details</h3><div class="c" style="padding:2px 12px">${kv('Age',me.age)}${kv('Occupation',me.r)}${kv('Education',me.edu)}${kv('Location',me.pl)}${kv('Languages',me.lang)}</div>
+ <h3>Preferences</h3><div class="c" style="padding:2px 12px">${kv('Looking for',me.look)}${kv('Preferred activities',me.acts)}</div>
+ <h3>${A==='m'?'On-call / busy days':'Busy days'}</h3><div class="small" style="margin:-4px 0 8px">Gatherly won't suggest plans on these days.</div>${[1,2,3,4,5,6,0].map(d=>`<button class="chip ${u.busy.includes(d)?'on':''}" data-a="busy" data-x="${d}">${WD[d]}</button>`).join('')}
+ <h3>Communication support</h3><div class="c" style="padding:0 12px">${tg('helper','Reply Helper','Suggested replies when you\'re not sure what to say')}${tg('slang','Explain slang','Short meanings for slang and idioms')}${tg('spell','Spell check','Catch typos before you send')}${tg('voice','Voice-to-text','Speak a message instead of typing')}${tg('remind','Reconnect reminders','Nudges to follow up after you meet someone')}</div>
+ <button class="btn o" data-a="switch">Switch account</button><button class="btn red" data-a="reset">Reset demo data</button></div>${nav('profile')}`};
+V.notifs=()=>{const u=U();return bar('Notifications','',`<button class="btn sm o" data-a="readall">Mark all read</button>`)+`<div class="body">${u.notifs.length?`<div class="c" style="padding:2px 12px">${u.notifs.map(n=>`<button class="li" data-a="notif" data-x="${n.id}"><span class="av s" style="background:#f3e3fb;color:var(--mag)">${ic(n.go.startsWith('chat')?'chat':n.go.startsWith('person')?'user':'cal',15)}</span><div class="sp"><div style="${n.read?'':'font-weight:600'}">${esc(n.t)}</div><div class="small">${n.tm}</div></div>${n.read?'':'<span class="unr"></span>'}</button>`).join('')}</div>`:'<div class="empty"><b>You\'re all caught up</b></div>'}</div>`};
+V.person=id=>{const u=U(),p=PE[id],con=u.conns.includes(id),shared=p.int.filter(x=>u.me.int.includes(x));const hist=u.plans.filter(x=>x.status==='past'&&whoIds(x.who).includes(id));
+ return bar(p.n,con?'Connection':'Suggested for you',`<button class="ib" data-a="sheet" data-x="pmenu" data-y="${id}" aria-label="More">${ic('more')}</button>`)+`<div class="body g"><div class="ctr" style="margin-top:10px">${av(id,'xl')}<p class="hi" style="margin-top:10px">${p.n}</p><div class="small">${p.r} · ${p.pl}</div></div>
+ <h3>Interests ${shared.length?`<span class="small">${shared.length} in common</span>`:''}</h3>${p.int.map(x=>`<span class="pill ${shared.includes(x)?'sh':''}">${x}</span>`).join('')}
+ <div class="c lil" style="margin-top:8px"><strong>${con?'How you know each other':'Why we suggested them'}</strong><div class="small">${p.how}${hist.length?'<br>'+hist.map(h=>`${h.title} · ${fD(h.d)}`).join('<br>'):''}</div></div>
+ ${con?`<button class="btn" data-a="dm" data-x="${id}">${ic('chat',18)} Message</button><button class="btn o" data-a="newplan" data-x="p:${id}">+ Plan something</button>`:u.req.includes(id)?`<div class="status">Request sent</div>`:`<button class="btn" data-a="connect" data-x="${id}">Connect</button>`}</div>`};
+V.chat=id=>{const u=U(),c=chat(id);if(!c)return V.home();const last=c.msgs[c.msgs.length-1];
+ const sub=c.group?`${c.count||c.with.length+1} members · ${c.with.map(first).join(', ')}`:(c.typing?'typing…':'Active now');
+ return bar(esc(chatName(c)),sub,`<button class="ib" style="width:34px" data-a="call" aria-label="Video call">${ic('video')}</button><button class="ib" style="width:34px" data-a="call" aria-label="Voice call">${ic('phone',18)}</button><button class="ib" style="width:34px" data-a="sheet" data-x="cmenu" data-y="${c.id}" aria-label="Chat options">${ic('more')}</button>`)
+ +`<div class="body" id="cb"><div class="msgs"><span class="sys">Today</span>${c.msgs.map(m=>msgHTML(m,c)).join('')}${c.typing?`<div class="typing">${first(c.typing)} is typing…</div>`:''}</div>${helperHTML(c,last)}</div><div id="spell">${spellHTML(c.id)}</div>
+ <form class="cmp" id="cmp" data-c="${c.id}"><input id="cm" autocomplete="off" placeholder="${UI.rec?'Listening…':'Type a message…'}" value="${esc(UI.drafts[c.id]||'')}" aria-label="Message"><button type="button" data-a="emoji" aria-label="Add emoji">${ic('smile')}</button>${u.set.voice?`<button type="button" data-a="mic" class="${UI.rec?'rec':''}" aria-label="Voice to text">${ic('mic')}</button>`:''}<button class="send" aria-label="Send">${ic('send')}</button></form>`};
+function msgHTML(m,c){
+ if(m.f==='sys')return`<span class="sys">${esc(m.t)}</span>`;
+ if(m.kind==='poll')return pollHTML(m.pid);
+ if(m.kind==='event'){const e=m.ev,p=m.pid&&plan(m.pid);return`<div class="mrow">${av(e.by,'s')}<div class="card in" style="width:100%"><div class="row"><span style="color:var(--mag)">${ic('cal',18)}</span><strong class="sp">${esc(e.title)}</strong>${p?'<span class="st ok">Going</span>':''}</div><div class="small" style="margin-top:4px">${fD(e.d)} · ${e.time} · ${esc(e.loc)}</div>${p?`<button class="btn o sm" style="margin-top:8px" data-a="plan" data-x="${p.id}">View plan</button>`:`<button class="btn sm" style="margin-top:8px" data-a="rsvp" data-x="${m.id}">I\'m going</button>`}</div></div>`}
+ if(m.kind==='invite'){const p=plan(m.pid);if(!p)return'';return`<button class="card" data-a="plan" data-x="${p.id}"><div class="row"><span style="color:var(--mag)">${ic('cal',18)}</span><strong class="sp">${esc(p.title)}</strong>${p.status==='cancelled'?'<span class="st pend">Cancelled</span>':status(p)}</div><div class="small" style="margin-top:4px">${fD(p.d)} · ${p.time} · ${esc(p.loc)}</div></button>`}
+ const me=m.f==='me';const b=`<div class="m ${me?'me':''}">${!me&&c.group?`<span class="who">${first(m.f)}</span>`:''}${esc(m.t)}<small>${m.tm||''}</small></div>`;return me||!PE[m.f]?b:`<div class="mrow">${av(m.f,'s')}${b}</div>`}
+function pollHTML(pid){const u=U(),pl=u.polls[pid],c=chat(pl.chat),N=c.with.length+1;
+ const cnt=j=>c.with.filter(m=>(pl.votes[m]||[]).includes(j)).length+(pl.mine.includes(j)?1:0);
+ const done=c.with.every(m=>pl.votes[m]);let best=0;pl.slots.forEach((_,j)=>{if(cnt(j)>cnt(best))best=j});
+ return`<div class="card"><div class="row"><span style="color:var(--blue)">${ic('poll',18)}</span><strong class="sp">Poll: ${esc(pl.title)}</strong></div><div class="small">${esc(pl.loc)} · ${pl.closed?'closed':'tap every time that works for you'}</div>
+ ${pl.slots.map((s,j)=>{const voters=c.with.filter(m=>(pl.votes[m]||[]).includes(j));return`<button class="opt ${pl.mine.includes(j)?'sel':''}" style="min-height:48px;padding:8px 12px" data-a="vote" data-x="${pid}" data-y="${j}" ${pl.closed?'disabled':''}><span class="chk">${pl.mine.includes(j)?ic('check',14):''}</span><span class="sp" style="font-size:13px">${fD(s.d)} · ${s.time}<div class="bar"><i style="width:${cnt(j)/N*100}%"></i></div></span><span class="row" style="gap:0;padding-left:6px">${voters.map(v=>av(v,'xs')).join('')}</span><span class="small" style="width:26px;text-align:right">${cnt(j)}/${N}</span></button>`}).join('')}
+ ${pl.closed?`<div class="status ok" style="margin-top:10px">Confirmed for ${fD(pl.slots[pl.final].d)} · ${pl.slots[pl.final].time}</div><button class="btn o" data-a="plan" data-x="${pl.planId}">View plan</button>`:done?`<div class="status ok" style="margin-top:10px">Best time: ${fD(pl.slots[best].d)} · ${pl.slots[best].time}<br><span style="font-weight:400">${cnt(best)} of ${N} can make it</span></div><button class="btn" data-a="cpoll" data-x="${pid}" data-y="${best}">Confirm plan</button>`:`<div class="small" style="margin-top:8px">${Object.keys(pl.votes).length} of ${c.with.length} friends have voted…</div>`}</div>`}
+function helperHTML(c,last){const u=U();
+ if(!c.group&&!c.msgs.some(m=>m.f!=='sys')&&!UI.drafts[c.id]&&PE[c.with[0]]){const id=c.with[0],f=first(id),sh=PE[id].int.filter(x=>u.me.int.includes(x));
+  const ice=[sh.length?`Hi ${f}! I saw we both like ${sh[0].toLowerCase()}.`:`Hi ${f}! Nice to connect.`,A==='m'?`Hi ${f}! I'm new to Queens too. Any favorite spots?`:A==='p'?`Hi ${f}! I'm an international student too. How are you settling in?`:`Hi ${f}! I'm a new parent too. How old is your little one?`];
+  return`<div class="helper"><strong>Icebreakers</strong><div class="small" style="margin-top:2px">Not sure how to start? Tap one to edit and send.</div>${ice.map(r=>`<button class="chip" data-a="reply" data-x="${esc(r)}">${esc(r)}</button>`).join('')}</div>`}if(!u.set.helper&&!u.set.slang)return'';if(!last||last.f==='me'||last.f==='sys'||last.kind||UI.drafts[c.id])return'';
+ const words=u.set.slang?Object.keys(SLANG).filter(w=>new RegExp('\\b'+w+'\\b','i').test(last.t)):[];
+ const sug=!c.group&&c.with[0]==='diego'?['I\'m in! Saturday works for me','Thanks! I\'ll join the group']:c.group&&c.msgs.some(m=>/welcome/i.test(m.t||''))&&!c.msgs.some(m=>m.f==='me')?['Thanks! See you there 👋','Thanks for having me!']:c.id==='c1'&&c.msgs.length<=2?['Want to check it out together this weekend?','Send me the name, let\'s go!']:/welcome/i.test(last.t)?['Thanks! See you there 👋','Thanks for having me!']:/plan|hang|again/i.test(last.t)?(c.group?['Yes! Let me set up a poll','I\'m in. When works for everyone?']:['Yes! Are you free this weekend?','Definitely. Coffee sometime?']):/\?/.test(last.t)?['Yes, I\'ll be there!','Not sure yet, are you going?']:['Haha so true','That sounds fun!'];
+ return`<div class="helper"><strong>Reply Helper</strong>${words.map(w=>`<button class="chip ${UI.slang===w?'on':''}" data-a="slang" data-x="${w}">What does “${w}” mean?</button>`).join('')}${UI.slang&&words.includes(UI.slang)?`<div style="margin-top:6px"><b>${UI.slang}</b>: ${SLANG[UI.slang]}</div>`:''}${u.set.helper?`<div style="margin-top:6px">Suggested replies:</div>${sug.map(r=>`<button class="chip" data-a="reply" data-x="${esc(r)}">${r}</button>`).join('')}<button class="chip" data-a="newplan" data-x="${c.group?'c:'+c.id:'p:'+c.with[0]}">+ Make it a plan</button>`:''}</div>`}
+function spellHTML(cid){if(!U().set.spell)return'';const d=UI.drafts[cid]||'';const ws=[...new Set((d.match(/[a-z]+/gi)||[]).filter(x=>TYPOS[x.toLowerCase()]))];
+ return ws.map(w=>`Spell check: <u>${esc(w)}</u> → <button class="chip" style="margin-top:0" data-a="fix" data-x="${esc(w)}">${TYPOS[w.toLowerCase()]}</button>`).join(' ')}
+V.planner=()=>{const u=U(),P=UI.pl;const grp=P.who.startsWith('c:');const opts=[...u.conns.map(id=>['p:'+id,PE[id].n]),...u.chats.filter(c=>c.group).map(c=>['c:'+c.id,c.name+' (group)'])];
+ return bar(P.edit?'Reschedule':'Plan an event',"Let's set something up together.")+`<div class="body">
+ <label class="field"><span>With</span><select class="inp" id="pl-who">${opts.map(([v,l])=>`<option value="${v}" ${v===P.who?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
+ <div class="field"><span>Activity</span>${ACTS[A].map(a=>`<button class="chip ${P.act===a?'on':''}" data-a="pl" data-x="act" data-y="${a}">${a}</button>`).join('')}<input class="inp" style="margin-top:8px" data-k="act" placeholder="Or type your own…" value="${ACTS[A].includes(P.act)?'':esc(P.act)}"></div>
+ <div class="field"><span>Date</span><div class="hs">${DAYS.map(d=>`<button class="day ${P.d===d?'on':''}" data-a="pl" data-x="d" data-y="${d}">${WD[new Date(d).getDay()]}<b>${new Date(d).getDate()}</b>${isBusy(d)?`<i>${A==='m'?'on call':'busy'}</i>`:''}</button>`).join('')}</div></div>
+ <div class="field"><span>Time</span>${TIMES.map(t=>`<button class="chip ${P.time===t?'on':''}" data-a="pl" data-x="time" data-y="${t}">${t}</button>`).join('')}</div>
+ <div class="field"><span>Location</span>${LOCS[A].map(l=>`<button class="chip ${P.loc===l?'on':''}" data-a="pl" data-x="loc" data-y="${l}">${l}</button>`).join('')}<input class="inp" style="margin-top:8px" data-k="loc" placeholder="Or type a place…" value="${LOCS[A].includes(P.loc)?'':esc(P.loc)}"></div>
+ ${grp?`<div class="field"><span>Time options for the group poll (${P.opts.length}/3)</span>${P.opts.map((o,j)=>`<div class="opt"><span class="sp">${fD(o.d)} · ${o.time}</span><button class="ib" style="width:34px;height:34px;background:#f3e3fb" data-a="plrm" data-x="${j}" aria-label="Remove option">${ic('x',15)}</button></div>`).join('')||'<div class="small">Pick a date and time above, then add it.</div>'}<button class="btn o" data-a="pladd" ${P.opts.length>=3?'disabled':''}>+ Add ${fD(P.d)} · ${P.time}</button></div><button class="btn" data-a="sendpoll" ${P.opts.length<2||!P.act?'disabled':''}>Send poll to group</button><div class="small ctr" style="margin-top:6px">Everyone votes. No need to message each person.</div>`
+ :`<button class="btn" data-a="go" data-x="times" ${!P.act?'disabled':''}>Suggest times</button>`}</div>`};
+function slotsFor(P){const out=[],blocked=[];const start=Math.max(0,DAYS.indexOf(P.d));
+ for(let i=start;i<DAYS.length&&out.length<3;i++){const d=DAYS[i];if(isBusy(d)){if(blocked.length<2)blocked.push(d);continue}out.push({d,time:A==='n'?['10:00 AM','9:30 AM','11:00 AM'][out.length]:out.length===1&&P.time!=='12:00 PM'?'12:00 PM':out.length===2?'4:00 PM':P.time})}
+ return{out,blocked}}
+V.times=()=>{const P=UI.pl,{out,blocked}=slotsFor(P);UI.slot=Math.min(UI.slot,out.length-1);const name=whoName(P.who);
+ return bar('Suggested times',`${esc(P.act)} with ${esc(name)}`)+`<div class="body"><p class="small ctr" style="margin:4px 0 6px">Based on both of your availability${A==='m'?' and your on-call schedule':A==='n'?', mornings only (baby naps after lunch)':''}.</p>
+ ${out.map((s,j)=>`<button class="opt ${UI.slot===j?'sel':''}" data-a="slot" data-x="${j}"><span class="dot"></span><span class="sp"><strong>${fD(s.d)}</strong><br><span class="small">${s.time} · ${first(P.who.slice(2))} is usually free</span></span>${j===0?'<span class="st ok">Best</span>':''}</button>`).join('')}
+ ${blocked.map(d=>`<button class="opt" disabled><span class="dot"></span><span class="sp"><strong>${fD(d)}</strong><br><span class="small">Hidden: ${A==='m'?'you\'re on call':'you marked this day busy'}</span></span></button>`).join('')}
+ <button class="btn" data-a="invite">Send invite to ${first(P.who.slice(2))}</button></div>`};
+V.sent=pid=>{const p=plan(pid);const id=p.who.slice(2);const ok=p.status==='confirmed';
+ return`<div class="body g">${sbar()}<p class="big">${ok?`${first(id)} said yes!`:'Invite sent!'}</p><p class="ctr small">You invited ${first(id)} to<br><strong style="color:var(--ink);font-size:16px">${esc(p.act)}</strong><br>on ${fD(p.d)} at ${p.time}<br>${esc(p.loc)}</p><div class="status ${ok?'ok':''}">${ok?'Accepted · added to Upcoming':'Waiting for reply…'}</div><button class="btn o" data-a="viewplans">View in Plans</button><button class="btn o" data-a="dm" data-x="${id}">Back to chat</button></div>`};
+V.confirm=pid=>{const p=plan(pid);return`<div class="body g">${sbar()}<p class="big">Plan confirmed!</p><p class="ctr small">${esc(p.title)} is on<br><strong style="color:var(--ink);font-size:16px">${fD(p.d)} at ${p.time}</strong><br>${esc(p.loc)} · ${p.going.length+1} going</p>${calRem(p)}<button class="btn" style="margin-top:24px" data-a="plan" data-x="${p.id}">View plan</button><button class="btn o" data-a="chat" data-x="${p.who.slice(2)}">Back to group chat</button></div>`};
+const calRem=p=>`<button class="btn o ${p.cal?'on':''}" data-a="cal" data-x="${p.id}">${p.cal?ic('check',16)+' Added to calendar':'Add to calendar'}</button><button class="btn o ${p.rem?'on':''}" data-a="rem" data-x="${p.id}">${p.rem?ic('check',16)+' Reminder set · 30 min before':'Set '+(p.who.startsWith('c:')?'group ':'')+'reminder (30 min before)'}</button>`;
+V.plan=pid=>{const p=plan(pid);if(!p)return V.plans();const past=p.status==='past',cxl=p.status==='cancelled';const cid=p.who.startsWith('c:')?p.who.slice(2):(U().chats.find(c=>!c.group&&c.with[0]===p.who.slice(2))||{}).id;
+ return bar(esc(p.title),past?'Past plan':cxl?'Cancelled':'Upcoming')+`<div class="body"><div class="c ${p.status==='confirmed'?'warm':''}"><div class="row"><strong class="sp" style="font-size:16px">${esc(p.title)}</strong>${status(p)}</div>
+ <div class="row small" style="margin-top:8px">${ic('cal',16)}${fD(p.d)}</div><div class="row small" style="margin-top:4px">${ic('clock',16)}${p.time}</div><div class="row small" style="margin-top:4px">${ic('pin',16)}${esc(p.loc)}</div></div>
+ <h3>${past?'Who went':'Who\'s going'}</h3><div class="c" style="padding:2px 12px"><div class="li">${av('me')}<div class="sp t">You</div><span class="small">Host</span></div>${whoIds(p.who).map(id=>`<button class="li" data-a="person" data-x="${id}">${av(id)}<div class="sp t">${PE[id].n}</div><span class="small">${p.going.includes(id)?(past?'Went':'Going'):'Invited'}</span></button>`).join('')}</div>
+ ${cid?`<button class="btn" data-a="chat" data-x="${cid}">${ic('chat',18)} Message ${p.who.startsWith('c:')?'the group':first(p.who.slice(2))}</button>`:''}
+ ${past?(p.checkin===null?`<button class="btn o" data-a="checkin" data-x="${p.id}">Check in: how was it?</button>`:`<div class="status ok">Your check-in: ${['Great, let\'s do it again!','It was good!','Not this time'][p.checkin]}</div><button class="btn o" data-a="newplan" data-x="${p.who}" data-y="${p.act}">Plan it again</button>`)
+ :cxl?'':`${calRem(p)}<button class="btn o" data-a="resched" data-x="${p.id}">Reschedule</button><button class="btn red" data-a="sheet" data-x="cancel" data-y="${p.id}">Cancel plan</button><button class="btn o" style="margin-top:22px;border-style:dashed" data-a="done" data-x="${p.id}">Demo: skip to after the hangout</button>`}</div>`};
+V.ideas=()=>{const L=A==='m'?[['Empanada crawl in Jackson Heights','p:lucia','Empanadas','You and Lucía both like trying new food'],['Board game night','p:kevin','Board games','Kevin listed board games'],['Intro bouldering class','p:aisha','Hiking','Aisha climbs and you wanted to stay active'],['Live music in Astoria','c:c3','Live music','3 people in NYC Network Engineers like live music']]
+ :[['Hot pot night','c:d1','Hot pot','Daniel loves hot pot, and the group just did dumplings'],['Boba and sketching','p:mei','Boba','You and Mei both draw and like boba'],['Cook a dish from home','c:d3','Dinner','Your floor loved Amanda\'s recipe night'],['Movie night in the lounge','p:camilla','Movie night','Camilla listed movies']];
+ if(A==='n')L.splice(0,4,['Stroller walk at Pier A Park','p:rachel','Stroller walk','You and Rachel both like walking, and mornings work for both of you'],['Coffee catch-up','p:tomas','Coffee','Tomás asked about the baby, and you both like coffee'],['Baby music class','p:rachel','Baby music class','Free class at Hoboken Library on weekday mornings'],['Park playdate','p:rachel','Park playdate','Low-pressure, and the babies are close in age']);
+ return bar('AI ideas','Based on your interests and connections')+`<div class="body">${L.map(([t,w,a,why])=>`<div class="c"><div class="row"><span class="av s" style="background:#fff1b8">${ic('spark',15)}</span><strong class="sp">${t}</strong></div><div class="small" style="margin:6px 0 8px">With ${esc(whoName(w))} · ${why}</div><button class="btn sm" data-a="newplan" data-x="${w}" data-y="${a}">Plan it</button></div>`).join('')}</div>`};
+V.newchat=()=>bar('New chat','Pick a connection')+`<div class="body"><div class="c" style="padding:2px 12px">${U().conns.map(id=>`<button class="li" data-a="dm" data-x="${id}">${av(id)}<div class="sp"><div class="t">${PE[id].n}</div><div class="p">${PE[id].r}</div></div></button>`).join('')}</div><button class="btn o" data-a="go" data-x="newgroup">Create a group instead</button></div>`;
+V.newgroup=()=>{const g=UI.ng;return bar('Create a group','')+`<div class="body"><label class="field"><span>Group name</span><input class="inp" id="ng-name" placeholder="e.g. Sunday Food Crew" value="${esc(g.name)}"></label><div class="field"><span>Add people (${g.mem.length})</span><div class="c" style="padding:2px 12px">${U().conns.map(id=>`<button class="li ${g.mem.includes(id)?'sel':''}" data-a="ngm" data-x="${id}">${av(id)}<div class="sp t">${PE[id].n}</div><span class="chk">${g.mem.includes(id)?ic('check',14):''}</span></button>`).join('')}</div></div><button class="btn" data-a="ngc" ${g.mem.length<2?'disabled':''}>Create group</button><div class="small ctr" style="margin-top:6px">Pick at least 2 people.</div></div>`};
+
+/* ---------- sheets ---------- */
+const SH={};
+SH.create=()=>`<h2>What would you like to do?</h2><p class="small ctr" style="margin:0">Bring your people together.</p><div class="grid4"><button data-a="go" data-x="newchat">${ic('chat')}Start a chat</button><button data-a="newplan">${ic('cal')}Plan an event</button><button data-a="go" data-x="newgroup">${ic('group')}Create a group</button><button data-a="mkpoll">${ic('poll')}Make a poll</button></div>`;
+SH.cmenu=cid=>{const c=chat(cid);return`<h2>${esc(chatName(c))}</h2><button class="btn o" data-a="newplan" data-x="${c.group?'c:'+c.id:'p:'+c.with[0]}">Plan something</button>${c.group?`<button class="btn o" data-a="newplan" data-x="c:${c.id}">Make a poll</button><div class="c" style="margin-top:12px;padding:2px 12px">${c.with.map(id=>personRow(id)).join('')}</div>`:`<button class="btn o" data-a="person" data-x="${c.with[0]}">View profile</button>`}<button class="btn o ${c.muted?'on':''}" data-a="mute" data-x="${c.id}">${c.muted?'Unmute':'Mute notifications'}</button>`};
+SH.pmenu=id=>`<h2>${PE[id].n}</h2><button class="btn o" data-a="newplan" data-x="p:${id}">Plan something</button><button class="btn o" data-a="toast" data-x="Thanks. We'll use this to improve suggestions.">Not a good match</button>`;
+SH.cancel=pid=>`<h2>Cancel this plan?</h2><p class="small ctr">We'll let everyone know. You can always plan again.</p><button class="btn red" data-a="docancel" data-x="${pid}">Yes, cancel plan</button><button class="btn o" data-a="close">Keep it</button>`;
+SH.checkin=pid=>{const p=plan(pid);if(p.checkin!==null&&p.checkin!==undefined){const nx=U().next;return p.checkin===2?`<h2>Thanks for telling us</h2><p class="small ctr">We'll suggest different activities and smaller groups next time. Nothing is shared with ${p.who.startsWith('c:')?'the group':first(p.who.slice(2))}.</p><button class="btn o" data-a="close">Done</button>`
+ :`<h2>${p.checkin===0?'Love that!':'Glad it went well'}</h2><p class="small ctr">${p.checkin===0?`${p.who.startsWith('c:')?'Amanda and Daniel said the same.':first(p.who.slice(2))+' said the same.'} `:''}Keep the momentum going:</p><div class="c lil row"><span class="av s" style="background:#fff1b8">${ic('spark',15)}</span><div class="sp"><strong>${nx.t}</strong><div class="small">Suggested for ${fD(sugDay())}</div></div></div><button class="btn" data-a="newplan" data-x="${p.who}" data-y="${nx.act}">${p.who.startsWith('c:')?'Suggest it to the group':'Invite '+first(p.who.slice(2))+' again'}</button><button class="btn o" data-a="close">Maybe later</button>`}
+ return`<h2>How was ${esc(p.title)}?</h2><p class="small ctr" style="margin:0 0 6px">Your check-in helps plan the next one.</p>${['Great, let\'s do it again!','It was good!','Not this time'].map((t,j)=>`<button class="btn o" data-a="ci" data-x="${pid}" data-y="${j}">${t}</button>`).join('')}`};
+
+/* ---------- draw ---------- */
+function draw(scrollTop){
+ const scr=document.getElementById('scr');const c=cur();
+ const foc=document.activeElement&&document.activeElement.id;const bd=scr.querySelector('.body');const keep=bd&&!scrollTop?bd.scrollTop:0;
+ let h=(V[c.v]||V.home)(c.arg);
+ if(sheet)h+=`<div class="ov" data-a="close"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${SH[sheet.n](sheet.arg)}</div></div>`;
+ if(toastMsg)h+=`<div class="toast" role="status">${esc(toastMsg)}</div>`;
+ scr.innerHTML=h;
+ const nb=scr.querySelector('.body');if(nb){if(c.v==='chat')nb.scrollTop=nb.scrollHeight;else nb.scrollTop=keep}
+ if(foc){const e=document.getElementById(foc);if(e&&e.setSelectionRange){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}
+ save()}
+
+function openDM(id){const u=U();let c=u.chats.find(x=>!x.group&&x.with[0]===id);if(!c){c={id:uid(),with:[id],unread:0,msgs:[]};u.chats.unshift(c)}return c}
+function newPlan(who,act){const u=U();if(!who){const lastC=u.chats.find(c=>c.unread)||u.chats[0];who=A==='m'?'p:lucia':A==='n'?'p:rachel':'c:'+lastC.id;if(A==='p')who='c:d1'}
+ UI.pl={who,act:act||ACTS[A][0],d:DAYS.find(d=>!isBusy(d))||DAYS[0],time:A==='m'?'1:00 PM':A==='n'?'10:00 AM':'5:00 PM',loc:LOCS[A][0],opts:[]};UI.slot=0;go('planner')}
+function sendMsg(cid,t){t=t.trim();if(!t)return;const c=chat(cid);c.msgs.push({f:'me',t,tm:nowT()});UI.drafts[cid]='';UI.slang='';draw();autoReply(A,cid)}
+
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-a]');if(!a)return;const A_=a.dataset.a,x=a.dataset.x,y=a.dataset.y;
+ if(A_==='close'){if(e.target!==a&&a.classList.contains('ov'))return;sheet=null;draw();return}
+ e.stopPropagation();const u=A&&U();
+ switch(A_){
+ case'login':A=x;UI=freshUI();stack=[{v:'home'}];draw(true);break;
+ case'tab':tab(x);break;case'back':back();break;case'go':if(x==='planner')return newPlan();go(x);break;
+ case'fab':sheet={n:'create'};draw();break;
+ case'sheet':sheet={n:x,arg:y};draw();break;
+ case'find':UI.ctab='people';tab('connect');break;
+ case'chat':{const c=chat(x);if(!c)return;c.unread=0;u.notifs.forEach(n=>{if(n.go==='chat:'+x)n.read=true});if(cur().v==='chat')stack.pop();go('chat',x);break}
+ case'dm':{const c=openDM(x);c.unread=0;if(['chat','sent','newchat'].includes(cur().v))stack.pop();go('chat',c.id);break}
+ case'person':go('person',x);break;
+ case'connect':if(!u.req.includes(x)){u.req.push(x);draw();const k=A;later(()=>{const d=DB[k];d.req=d.req.filter(r=>r!==x);d.sugg=d.sugg.filter(r=>r!==x);d.conns.push(x);if(!d.chats.some(c=>!c.group&&c.with[0]===x))d.chats.unshift({id:uid(),with:[x],unread:0,msgs:[{f:'sys',t:`You and ${first(x)} are now connected`}]});notify(k,`${first(x)} accepted your connection request`,'person:'+x);if(A===k)toastMsg=`You're now connected with ${first(x)}`;setTimeout(()=>{toastMsg='';draw()},2400)},2600)}break;
+ case'dismiss':u.dismissed[x]=1;draw();break;
+ case'ctab':UI.ctab=x;draw(true);break;case'ptab':UI.ptab=x;draw(true);break;
+ case'notif':{const n=u.notifs.find(z=>z.id===x);n.read=true;const[k,v]=n.go.split(':');if(k==='groups'){UI.ctab='groups';tab('connect')}else if(k==='checkin'){sheet={n:'checkin',arg:v};draw()}else if(k==='chat'){chat(v).unread=0;go('chat',v)}else go(k,v);break}
+ case'readall':u.notifs.forEach(n=>n.read=true);draw();break;
+ case'newplan':newPlan(x,y);break;
+ case'mkpoll':newPlan('c:'+(u.chats.find(c=>c.group)||{}).id);break;
+ case'pl':UI.pl[x]=x==='d'?+y:y;draw();break;
+ case'pladd':{const P=UI.pl;if(!P.opts.some(o=>o.d===P.d&&o.time===P.time)&&P.opts.length<3)P.opts.push({d:P.d,time:P.time});draw();break}
+ case'plrm':UI.pl.opts.splice(+x,1);draw();break;
+ case'slot':UI.slot=+x;draw();break;
+ case'invite':{const P=UI.pl,id=P.who.slice(2),s=slotsFor(P).out[UI.slot];let p;
+  if(P.edit){p=plan(P.edit);Object.assign(p,{d:s.d,time:s.time,loc:P.loc,act:P.act,status:'pending',going:[]});}
+  else{p={id:uid(),title:`${P.act} with ${first(id)}`,act:P.act,who:P.who,d:s.d,time:s.time,loc:P.loc,status:'pending',going:[],checkin:null,cal:false,rem:false};u.plans.push(p)}
+  const c=openDM(id);c.msgs.push({f:'me',kind:'invite',pid:p.id});armInvite(A,p.id);stack=[{v:'plans'},{v:'sent',arg:p.id}];draw(true);break}
+ case'sendpoll':{const P=UI.pl,cid=P.who.slice(2),pid=uid();u.polls[pid]={id:pid,title:P.act,loc:P.loc,slots:P.opts.slice(),votes:{},mine:[0],chat:cid,closed:false,best:0};
+  chat(cid).msgs.push({f:'me',kind:'poll',pid});armPoll(A,pid);stack=[{v:'connect'},{v:'chat',arg:cid}];draw(true);break}
+ case'vote':{const pl=u.polls[x],j=+y;pl.mine=pl.mine.includes(j)?pl.mine.filter(z=>z!==j):[...pl.mine,j];draw();break}
+ case'cpoll':{const pl=u.polls[x],s=pl.slots[+y],c=chat(pl.chat);const p={id:uid(),title:pl.title+(/ at | in /i.test(pl.title)?'':' · '+pl.loc),act:pl.title,who:'c:'+c.id,d:s.d,time:s.time,loc:pl.loc,status:'confirmed',going:c.with.slice(),checkin:null,cal:false,rem:false};
+  u.plans.push(p);pl.closed=true;pl.final=+y;pl.planId=p.id;c.msgs.push({f:'sys',t:`Plan confirmed: ${fD(s.d)} · ${s.time}`});go('confirm',p.id);break}
+ case'cal':{const p=plan(x);p.cal=!p.cal;draw();break}
+ case'rem':{const p=plan(x);p.rem=!p.rem;draw();break}
+ case'plan':go('plan',x);break;
+ case'viewplans':UI.ptab='up';tab('plans');break;
+ case'resched':{const p=plan(x);UI.pl={who:p.who,act:p.act,d:p.d,time:p.time,loc:p.loc,opts:[],edit:p.who.startsWith('p:')?p.id:null};if(p.who.startsWith('c:'))return toast('For group plans, start a new poll from the group chat.');UI.slot=0;go('planner');break}
+ case'docancel':{const p=plan(x);p.status='cancelled';const cid=p.who.startsWith('c:')?p.who.slice(2):openDM(p.who.slice(2)).id;chat(cid).msgs.push({f:'sys',t:`You cancelled ${p.title}`});sheet=null;stack=[{v:'plans'}];toast('Plan cancelled. Everyone has been notified.');break}
+ case'done':{const p=plan(x);p.status='past';p.going=whoIds(p.who);p.d=Math.min(p.d,T0);stack=[{v:'home'}];sheet={n:'checkin',arg:p.id};draw(true);break}
+ case'checkin':sheet={n:'checkin',arg:x};draw();break;
+ case'ci':{plan(x).checkin=+y;u.notifs.forEach(n=>{if(n.go==='checkin:'+x)n.read=true});draw();break}
+ case'reply':{const cid=cur().arg;UI.drafts[cid]=x;draw();document.getElementById('cm').focus();break}
+ case'slang':UI.slang=UI.slang===x?'':x;draw();break;
+ case'fix':{const cid=cur().arg;UI.drafts[cid]=(UI.drafts[cid]||'').replace(new RegExp('\\b'+x+'\\b','g'),TYPOS[x.toLowerCase()]);draw();break}
+ case'mic':{if(UI.rec)break;const cid=cur().arg;UI.rec=true;draw();later(()=>{UI.rec=false;UI.drafts[cid]=A==='p'?'Yes let\'s do diner this week!':A==='n'?'Can\'t wait, I\'ll bring coffee!':'Sounds good, let me check my schedule'},1700);break}
+ case'mute':{const c=chat(x);c.muted=!c.muted;sheet=null;toast(c.muted?'Notifications muted':'Notifications on');break}
+ case'int':{const i=u.me.int;u.me.int=i.includes(x)?i.filter(z=>z!==x):[...i,x];draw();break}
+ case'busy':{const b=u.busy,d=+x;u.busy=b.includes(d)?b.filter(z=>z!==d):[...b,d];draw();break}
+ case'set':u.set[x]=!u.set[x];draw();break;
+ case'switch':A=null;stack=[{v:'login'}];draw(true);break;
+ case'reset':resetAll();break;
+ case'ngm':{const m=UI.ng.mem;UI.ng.mem=m.includes(x)?m.filter(z=>z!==x):[...m,x];draw();break}
+ case'ngc':{const g=UI.ng,c={id:uid(),name:g.name.trim()||g.mem.map(first).join(', '),group:true,with:g.mem.slice(),unread:0,msgs:[{f:'sys',t:'You created this group'}]};u.chats.unshift(c);UI.ng={name:'',mem:[]};stack=[{v:'connect'},{v:'chat',arg:c.id}];draw(true);break}
+ case'toast':sheet=null;toast(x);break;
+ case'join':{const g=u.sgroups.find(z=>z.id===x);if(!g)break;u.sgroups=u.sgroups.filter(z=>z.id!==x);const c={id:uid(),name:g.name,group:true,count:g.count+1,with:g.mem.slice(),unread:0,msgs:[{f:'sys',t:`You joined ${g.name}`}]};u.chats.unshift(c);UI.q='';stack=[{v:'connect'},{v:'chat',arg:c.id}];draw(true);const k=A;g.wel.forEach(([w,t],i)=>later(()=>{c.msgs.push({f:w,t:t.replace('Welcome!',`Welcome ${first2(k)}!`),tm:nowT()})},900+i*1300));if(g.ev){const e={...g.ev,d:DAYS.find(d=>new Date(d).getDay()===g.ev.dow)};later(()=>{c.msgs.push({id:uid(),f:e.by,kind:'event',ev:e,tm:nowT()})},900+g.wel.length*1300)}break}
+ case'rsvp':{const c=chat(cur().arg),m=c.msgs.find(z=>z.id===x);if(!m||m.pid)break;const e=m.ev;const p={id:uid(),title:e.title,act:e.act,who:'c:'+c.id,d:e.d,time:e.time,loc:e.loc,status:'confirmed',going:c.with.slice(),checkin:null,cal:false,rem:false};u.plans.push(p);m.pid=p.id;c.msgs.push({f:'sys',t:`You're going · ${e.title}`});go('confirm',p.id);break}
+ case'viewpast':UI.ptab='past';tab('plans');break;
+ case'call':toast('Calls aren\'t part of this prototype.');break;
+ case'emoji':{const cid=cur().arg;UI.drafts[cid]=(UI.drafts[cid]||'')+'😊';draw();document.getElementById('cm').focus();break}
+ }});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='q'){UI.q=t.value;document.getElementById('qres').innerHTML=searchRes();document.getElementById('hs').style.display=UI.q?'none':''}
+ else if(t.id==='cm'){const cid=cur().arg;UI.drafts[cid]=t.value;document.getElementById('spell').innerHTML=spellHTML(cid)}
+ else if(t.id==='ng-name')UI.ng.name=t.value;
+ else if(t.dataset.k&&UI.pl){UI.pl[t.dataset.k]=t.value;document.querySelectorAll(`[data-a=pl][data-x=${t.dataset.k}]`).forEach(b=>b.classList.remove('on'));const sb=document.querySelector('[data-a=sendpoll],[data-a=go][data-x=times]');if(sb&&t.dataset.k==='act')sb.disabled=!t.value.trim()||(sb.dataset.a==='sendpoll'&&UI.pl.opts.length<2)}});
+document.addEventListener('change',e=>{if(e.target.id==='pl-who'){UI.pl.who=e.target.value;UI.pl.opts=[];draw()}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='cmp')sendMsg(e.target.dataset.c,UI.drafts[e.target.dataset.c]||'')});
+function resetAll(){timers.forEach(clearTimeout);timers=[];DB={m:seed('m'),p:seed('p'),n:seed('n')};A=null;UI=freshUI();sheet=null;stack=[{v:'login'}];draw(true)}
+document.getElementById('reset').addEventListener('click',resetAll);
+resume();draw(true);
+}
+</script>
+
+
+</body>
+</html>
